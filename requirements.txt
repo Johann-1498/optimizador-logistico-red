@@ -1,0 +1,5 @@
+# numpy solo como contenedor de arreglos; ningún algoritmo de numpy.linalg en src/
+numpy>=1.24
+matplotlib>=3.7
+# solo para ejecutar las pruebas
+pytest>=7.4
