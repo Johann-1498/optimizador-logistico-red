@@ -14,7 +14,7 @@ from collections import defaultdict
 
 import numpy as np
 
-from ..numerics.least_squares import METHOD_QR, FitResult, FourierBasis, PolynomialBasis, fit
+from ..numerics.least_squares import METHOD_QR, FitResult, FourierBasis, PolynomialBasis, cross_validate, fit
 
 
 def group_records(records, key_index: int) -> dict:
@@ -152,6 +152,39 @@ class AnalyticCongestion:
     def factors(self, road_types, t: float) -> np.ndarray:
         cache = {rt: self.factor(rt, t) for rt in set(road_types)}
         return np.array([cache[rt] for rt in road_types])
+
+
+def select_demand_degree(records, degrees=range(1, 11), t_min: float = 6.0, t_max: float = 20.0,
+                         method: str = METHOD_QR) -> tuple[int, list]:
+    """Grado común para todas las zonas por validación cruzada dejando una franja fuera.
+
+    Para cada grado promedia, sobre las zonas, el RMSE de validación dividido
+    entre la tasa media de la zona. Elige el grado más simple a menos de 1 %
+    del mínimo. Complejidad O(G · Z · F · N p²), F franjas por zona.
+    """
+    data = group_records(records, 2)
+    rows = []
+    for g in degrees:
+        b = PolynomialBasis(int(g), t_min, t_max)
+        errs = []
+        for t, y in data.values():
+            errs.append(cross_validate(t, y, b, method=method, by_abscissa=True)[0] / np.nanmean(y))
+        rows.append({"grado": int(g), "cv": float(np.mean(errs))})
+    best = min(r["cv"] for r in rows)
+    return next(r["grado"] for r in rows if r["cv"] <= 1.01 * best), rows
+
+
+def select_congestion_harmonics(records, harmonics=range(1, 13), period: float = 24.0, k: int = 5,
+                                method: str = METHOD_QR) -> tuple[int, list]:
+    """Número de armónicos común por validación cruzada de k particiones (promedio por tipo de vía)."""
+    data = group_records(records, 2)
+    rows = []
+    for K in harmonics:
+        b = FourierBasis(int(K), period)
+        errs = [cross_validate(t, y, b, k=k, method=method)[0] for t, y in data.values()]
+        rows.append({"K": int(K), "cv": float(np.mean(errs))})
+    best = min(r["cv"] for r in rows)
+    return next(r["K"] for r in rows if r["cv"] <= 1.01 * best), rows
 
 
 def fitted_curve(fit_result: FitResult, t) -> np.ndarray:

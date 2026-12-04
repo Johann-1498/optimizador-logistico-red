@@ -53,9 +53,10 @@ class SolverConfig:
 @dataclass
 class QuadConfig:
     method: str = "gauss-legendre"
-    n: int = 4
+    n: int = 8
     n_points: int = 4
     tol: float = 1e-9
+    estimate_error: bool = False
 
     def validate(self):
         if self.method not in QUAD_METHODS:
@@ -162,6 +163,12 @@ class LogisticsOptimizer:
         """Radio espectral de Jacobi en la hora media del horizonte (diagnóstico)."""
         return self._omega_entry(scenario)[0]
 
+    def omega_at(self, t: float, scenario: Scenario = Scenario()) -> tuple:
+        """(ρ_J, ω*) con la matriz del instante t (para el análisis de un solo instante)."""
+        net = self.network(scenario)
+        rho = jacobi_spectral_radius(net.assemble(self.resistances(net, t)))
+        return rho, optimal_omega(rho)
+
     def solve_at(self, t: float, scenario: Scenario = Scenario(), x0=None, method: str | None = None,
                  omega: float | None = None):
         """Flujo óptimo en el instante t (hora real)."""
@@ -196,7 +203,7 @@ class LogisticsOptimizer:
 
         t0 = time.perf_counter()
         res = integrate(integrand, scenario.t0 + scenario.shift, scenario.t1 + scenario.shift,
-                        method=q.method, n=q.n, n_points=q.n_points, tol=q.tol)
+                        method=q.method, n=q.n, n_points=q.n_points, tol=q.tol, estimate_error=q.estimate_error)
         val = np.atleast_1d(res.value)
         tonnage = {a.id: 0.0 for a in self.base.all_arcs}
         for k, a in enumerate(net.arcs):

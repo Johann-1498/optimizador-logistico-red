@@ -201,7 +201,18 @@ def gauss_legendre_nodes(n: int) -> tuple[tuple, tuple]:
     return tuple(xs), tuple(ws)
 
 
-def gauss_legendre(f, a: float, b: float, n_points: int = 4, n_panels: int = 1) -> QuadratureResult:
+def _gl_nodes(a, b, n_points, n_panels):
+    x, w = gauss_legendre_nodes(int(n_points))
+    x = np.asarray(x)
+    w = np.asarray(w)
+    edges = np.linspace(a, b, n_panels + 1)
+    h = (b - a) / n_panels
+    ts = (0.5 * (edges[:-1, None] + edges[1:, None]) + 0.5 * h * x[None, :]).ravel()
+    return ts, np.tile(0.5 * h * w, n_panels)
+
+
+def gauss_legendre(f, a: float, b: float, n_points: int = 4, n_panels: int = 1,
+                   estimate_error: bool = False) -> QuadratureResult:
     """Cuadratura de Gauss-Legendre compuesta.
 
     Divide [a, b] en ``n_panels`` subintervalos y aplica en cada uno la regla
@@ -209,22 +220,33 @@ def gauss_legendre(f, a: float, b: float, n_points: int = 4, n_panels: int = 1) 
     orden de h^{2n}·f^{(2n)} por panel: convergencia muy rápida para
     integrandos suaves.
 
-    Complejidad: n_points × n_panels evaluaciones.
+    Con ``estimate_error`` se repite el cálculo con 2·n_panels, se devuelve
+    ese valor (más exacto) y como error se informa |Q₂ₙ − Qₙ|, que es una cota
+    práctica conservadora: en régimen asintótico el error real de Q₂ₙ es unas
+    2^{2p} veces menor, pero en régimen preasintótico (pocos paneles) la
+    corrección de Richardson |Q₂ₙ − Qₙ|/(2^{2p} − 1) puede subestimarlo
+    cientos de veces. Las reglas de Gauss no son anidadas, así que esto
+    cuesta 3·n_points·n_panels evaluaciones.
+
+    Complejidad: n_points × n_panels evaluaciones (×3 con estimación).
     """
     _check_interval(a, b)
     _check_n(n_points, "El número de puntos")
     _check_n(n_panels, "El número de paneles")
-    x, w = gauss_legendre_nodes(int(n_points))
-    x = np.asarray(x)
-    w = np.asarray(w)
-    edges = np.linspace(a, b, n_panels + 1)
-    h = (b - a) / n_panels
-    ts = (0.5 * (edges[:-1, None] + edges[1:, None]) + 0.5 * h * x[None, :]).ravel()
-    ws = np.tile(0.5 * h * w, n_panels)
+    ts, ws = _gl_nodes(a, b, n_points, n_panels)
     y = _evaluate(f, ts)
     val = np.tensordot(ws, y, axes=(0, 0))
-    return QuadratureResult(val, ts.size, f"Gauss-Legendre ({n_points} puntos × {n_panels} paneles)",
-                            None, ts, y)
+    label = f"Gauss-Legendre ({n_points} puntos × {n_panels} paneles)"
+    if not estimate_error:
+        return QuadratureResult(val, ts.size, label, None, ts, y)
+    ts2, ws2 = _gl_nodes(a, b, n_points, 2 * n_panels)
+    y2 = _evaluate(f, ts2)
+    val2 = np.tensordot(ws2, y2, axes=(0, 0))
+    err = abs(_primary(val2) - _primary(val))
+    order = np.argsort(np.concatenate([ts, ts2]))
+    return QuadratureResult(val2, ts.size + ts2.size,
+                            f"Gauss-Legendre ({n_points} puntos × {2 * n_panels} paneles, con estimación)", err,
+                            np.concatenate([ts, ts2])[order], np.concatenate([y, y2])[order])
 
 
 QUAD_METHODS = {
@@ -237,7 +259,7 @@ QUAD_METHODS = {
 
 
 def integrate(f, a: float, b: float, method: str = "gauss-legendre", n: int = 8,
-              n_points: int = 4, tol: float = 1e-10) -> QuadratureResult:
+              n_points: int = 4, tol: float = 1e-10, estimate_error: bool = False) -> QuadratureResult:
     """Despachador común. ``n`` = subintervalos (Newton-Cotes) o paneles (Gauss)."""
     m = method.lower()
     if m == "trapecio":
@@ -249,5 +271,5 @@ def integrate(f, a: float, b: float, method: str = "gauss-legendre", n: int = 8,
     if m == "romberg":
         return romberg(f, a, b, tol=tol)
     if m == "gauss-legendre":
-        return gauss_legendre(f, a, b, n_points=n_points, n_panels=n)
+        return gauss_legendre(f, a, b, n_points=n_points, n_panels=n, estimate_error=estimate_error)
     raise ValueError(f"Método de integración desconocido: '{method}'.")
