@@ -1,0 +1,18 @@
+Name                                Stmts   Miss  Cover
+-------------------------------------------------------
+src/__init__.py                         0      0   100%
+src/dataio/__init__.py                  1      0   100%
+src/dataio/export.py                   55     55     0%
+src/dataio/loader.py                  196     28    86%
+src/dataio/synthetic.py               133      2    98%
+src/models/__init__.py                  3      0   100%
+src/models/network.py                 170     13    92%
+src/models/optimizer.py               192      5    97%
+src/models/profiles.py                 97     14    86%
+src/numerics/__init__.py                4      0   100%
+src/numerics/direct_solvers.py        103     38    63%
+src/numerics/integration.py           157      3    98%
+src/numerics/iterative_solvers.py     260     24    91%
+src/numerics/least_squares.py         212     18    92%
+-------------------------------------------------------
+TOTAL                                1583    200    87%

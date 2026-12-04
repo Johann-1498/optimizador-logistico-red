@@ -1,0 +1,186 @@
+[
+  {
+    "id": "U01",
+    "caso": "Resolver flujo sin datos cargados",
+    "esperado": "mensaje de error",
+    "observado": "Primero cargue un caso y ajuste los modelos (pestañas 1 y 2).",
+    "segundos": 0.0,
+    "resultado": "OK"
+  },
+  {
+    "id": "U02",
+    "caso": "Calcular costo diario sin modelos",
+    "esperado": "mensaje de error",
+    "observado": "Primero cargue un caso y ajuste los modelos (pestañas 1 y 2).",
+    "segundos": 0.0,
+    "resultado": "OK"
+  },
+  {
+    "id": "U03",
+    "caso": "Cargar carpeta con CSV corrupto (capacidad negativa, nodo y longitud inválidos)",
+    "esperado": "mensaje de error",
+    "observado": "arcos.csv, línea 3: 'capacidad_tph' = -5.0 debe ser > 0.",
+    "segundos": 0.001,
+    "resultado": "OK"
+  },
+  {
+    "id": "U04",
+    "caso": "Cargar caso de ejemplo",
+    "esperado": "sin error",
+    "observado": "sin error",
+    "segundos": 0.258,
+    "resultado": "OK"
+  },
+  {
+    "id": "U05",
+    "caso": "Grado de polinomio fuera de rango (0)",
+    "esperado": "mensaje de error",
+    "observado": "El grado y los armónicos deben estar entre 1 y 12.",
+    "segundos": 0.0,
+    "resultado": "OK"
+  },
+  {
+    "id": "U06",
+    "caso": "Grado no numérico ('ocho')",
+    "esperado": "mensaje de error",
+    "observado": "'Grado' debe ser un entero (se recibió 'ocho').",
+    "segundos": 0.0,
+    "resultado": "OK"
+  },
+  {
+    "id": "U07",
+    "caso": "Ajustar modelos (grado 8, K = 8, QR)",
+    "esperado": "sin error",
+    "observado": "sin error",
+    "segundos": 0.437,
+    "resultado": "OK"
+  },
+  {
+    "id": "U08",
+    "caso": "Tolerancia = 0",
+    "esperado": "mensaje de error",
+    "observado": "La tolerancia del solver debe ser positiva.",
+    "segundos": 0.0,
+    "resultado": "OK"
+  },
+  {
+    "id": "U09",
+    "caso": "Tolerancia no numérica ('abc')",
+    "esperado": "mensaje de error",
+    "observado": "'Tolerancia' debe ser un número (se recibió 'abc').",
+    "segundos": 0.0,
+    "resultado": "OK"
+  },
+  {
+    "id": "U10",
+    "caso": "ω = 2 (fuera de (0, 2))",
+    "esperado": "mensaje de error",
+    "observado": "ω debe estar en el intervalo abierto (0, 2).",
+    "segundos": 0.0,
+    "resultado": "OK"
+  },
+  {
+    "id": "U11",
+    "caso": "ω = −0.5",
+    "esperado": "mensaje de error",
+    "observado": "ω debe estar en el intervalo abierto (0, 2).",
+    "segundos": 0.0,
+    "resultado": "OK"
+  },
+  {
+    "id": "U12",
+    "caso": "Máx. iteraciones = 0",
+    "esperado": "mensaje de error",
+    "observado": "El máximo de iteraciones debe ser un entero ≥ 1.",
+    "segundos": 0.0,
+    "resultado": "OK"
+  },
+  {
+    "id": "U13",
+    "caso": "Jacobi con 50 iteraciones (no converge)",
+    "esperado": "mensaje de error",
+    "observado": "Jacobi no convergió en t = 18.25 h: Máximo de iteraciones alcanzado sin converger.",
+    "segundos": 0.002,
+    "resultado": "OK"
+  },
+  {
+    "id": "U14",
+    "caso": "Resolver flujo a las 18:15 con SOR y ω*",
+    "esperado": "sin error",
+    "observado": "sin error",
+    "segundos": 0.46,
+    "resultado": "OK"
+  },
+  {
+    "id": "U15",
+    "caso": "Simpson 1/3 con n impar (7)",
+    "esperado": "mensaje de error",
+    "observado": "Simpson 1/3 necesita un número par de subintervalos.",
+    "segundos": 0.0,
+    "resultado": "OK"
+  },
+  {
+    "id": "U16",
+    "caso": "Horizonte invertido (inicio 20 h, fin 6 h)",
+    "esperado": "mensaje de error",
+    "observado": "La hora final del horizonte debe ser mayor que la inicial.",
+    "segundos": 0.0,
+    "resultado": "OK"
+  },
+  {
+    "id": "U17",
+    "caso": "Factor de demanda negativo",
+    "esperado": "mensaje de error",
+    "observado": "El factor de demanda debe ser un número no negativo.",
+    "segundos": 0.0,
+    "resultado": "OK"
+  },
+  {
+    "id": "U18",
+    "caso": "Desplazamiento que saca el turno del día (τ = −8 h)",
+    "esperado": "mensaje de error",
+    "observado": "El horizonte desplazado debe quedar entre 0 h y 30 h.",
+    "segundos": 0.0,
+    "resultado": "OK"
+  },
+  {
+    "id": "U19",
+    "caso": "Costo diario con Gauss-Legendre 4×4",
+    "esperado": "sin error",
+    "observado": "sin error",
+    "segundos": 0.233,
+    "resultado": "OK"
+  },
+  {
+    "id": "U20",
+    "caso": "Cerrar arco E01 (Av. principal del CD)",
+    "esperado": "sin error",
+    "observado": "sin error",
+    "segundos": 0.225,
+    "resultado": "OK"
+  },
+  {
+    "id": "U21",
+    "caso": "Ranking del 2.º CD (Gauss-Legendre, SOR)",
+    "esperado": "sin error",
+    "observado": "sin error",
+    "segundos": 0.425,
+    "resultado": "OK"
+  },
+  {
+    "id": "U22",
+    "caso": "Barrido del turno τ",
+    "esperado": "sin error",
+    "observado": "sin error",
+    "segundos": 0.542,
+    "resultado": "OK"
+  },
+  {
+    "id": "U23",
+    "caso": "Ranking del 2.º CD con Romberg (tol 1e-12) y Gauss-Seidel: latencia de la GUI",
+    "esperado": "sin error",
+    "observado": "sin error",
+    "segundos": 46.604,
+    "resultado": "OK"
+  }
+]
