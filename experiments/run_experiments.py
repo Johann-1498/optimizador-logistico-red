@@ -97,8 +97,8 @@ def exp_least_squares():
     ax.plot(g, [100 * r["verdad"] for r in rows], color=P.SERIES[1], marker="s", ms=4,
             label="Error frente al perfil verdadero")
     ax.axvline(chosen, color=P.AXIS, lw=1)
-    ax.annotate(f"grado elegido = {chosen}", (chosen, 9.0), xytext=(-4, 0), textcoords="offset points",
-                fontsize=7, color=P.INK, ha="right")
+    ax.annotate(f"grado elegido = {chosen}", (chosen, 9.0), xytext=(4, 0), textcoords="offset points",
+                fontsize=7, color=P.INK, ha="left")
     ax.set_xlabel("Grado del polinomio")
     ax.set_ylabel("Error relativo [%]")
     ax.set_ylim(0, 31)
@@ -131,7 +131,7 @@ def exp_least_squares():
     for ax, z in zip(axes, ("CCO", "CER")):
         P.style_axes(ax)
         t, y = dg[z]
-        ax.scatter(t, y, s=3, color=P.SERIES[0], alpha=0.15, linewidths=0, label="Registros (8 % faltantes)")
+        ax.scatter(t, y, s=3, color=P.SERIES[0], alpha=0.15, linewidths=0)
         hs = np.unique(t)
         ax.scatter(hs, [np.nanmean(y[t == h]) for h in hs], s=9, color=P.INK, zorder=4, label="Media por franja")
         f = fit(t, y, PolynomialBasis(chosen, 6, 20))
@@ -141,7 +141,10 @@ def exp_least_squares():
         ax.set_xlabel("Hora del día")
         ax.set_xlim(6, 20)
     axes[0].set_ylabel("Tasa de despacho d(t) [t/h]")
+    from matplotlib.lines import Line2D
     h, lab = axes[0].get_legend_handles_labels()
+    h = [Line2D([0], [0], marker="o", color="w", markerfacecolor=P.SERIES[0], markersize=5)] + h
+    lab = ["Registros (8 % faltantes)"] + lab
     fig.legend(h, lab, loc="outside lower center", ncol=4)
     save(fig, "mc_ajuste_demanda")
 
@@ -243,12 +246,12 @@ def exp_iterative(opt):
             ax2.plot(scan[keep], np.array(its)[keep], color=P.SERIES[2], lw=1.6)
             ax2.scatter([w], [runs["SOR"].iterations], s=24, color=P.SERIES[0], zorder=5)
             ax2.annotate(f"ω* de Young = {w:.3f}: {runs['SOR'].iterations} it.", (w, runs["SOR"].iterations),
-                         xytext=(-12, 58), textcoords="offset points", fontsize=7, color=P.INK, ha="right",
+                         xytext=(1.02, 62), textcoords="data", fontsize=7, color=P.INK, ha="left", va="center",
                          arrowprops=dict(arrowstyle="-", color=P.AXIS, lw=0.8))
             ob = out[label]["omega_mejor"]
             ax2.scatter([ob], [min(its)], s=24, color=P.SERIES[1], zorder=5)
-            ax2.annotate(f"mínimo empírico ω = {ob:.2f}: {min(its)} it.", (ob, min(its)), xytext=(-12, 26),
-                         textcoords="offset points", fontsize=7, color=P.INK, ha="right",
+            ax2.annotate(f"mínimo empírico ω = {ob:.2f}: {min(its)} it.", (ob, min(its)), xytext=(1.02, 28),
+                         textcoords="data", fontsize=7, color=P.INK, ha="left", va="center",
                          arrowprops=dict(arrowstyle="-", color=P.AXIS, lw=0.8))
             ax2.annotate(f"Gauss-Seidel: {its[0]} it.", (1.0, its[0]), xytext=(6, -2), textcoords="offset points",
                          fontsize=7, color=P.INK)
@@ -335,6 +338,8 @@ def exp_integration(deg, K):
     er_r = [abs(tab[k][k] - J_ref) / J_ref for k in range(len(tab))]
     curves["Romberg"] = (ev_r, er_r)
     R["romberg_tabla"] = [row[:5] for row in tab[:7]]
+    R["romberg_diagonal"] = [{"nivel": k, "evals": 2 ** k + 1, "valor": tab[k][k],
+                              "err_rel": abs(tab[k][k] - J_ref) / J_ref} for k in range(len(tab))]
     R["integracion_convergencia"] = rows
     orders = {}
     for name in ("Trapecio", "Simpson 1/3"):
@@ -360,7 +365,8 @@ def exp_integration(deg, K):
                 color=P.INK2)
     ax.set_xlabel("Evaluaciones del integrando (= sistemas resueltos)")
     ax.set_ylabel("Error relativo en J")
-    ax.legend(loc="lower left")
+    h, lab = ax.get_legend_handles_labels()
+    fig.legend(h, lab, loc="outside lower center", ncol=2)
     ax.set_ylim(3e-14, 2e-1)
     save(fig, "int_error_evaluaciones")
 
@@ -524,10 +530,13 @@ def exp_results(deg, K):
     bs = min(shift, key=lambda r: r["J"])
     ws = max(shift, key=lambda r: r["J"])
     ax2.scatter([bs["shift"]], [bs["J"]], s=26, color=P.SERIES[1], zorder=5)
-    ax2.annotate(f"mínimo: τ = {bs['shift']:+.2f} h, S/ {bs['J']:,.0f}", (bs["shift"], bs["J"]), xytext=(-8, -2),
-                 textcoords="offset points", fontsize=7, color=P.INK, ha="right", va="top")
-    ax2.annotate(f"máximo: τ = {ws['shift']:+.2f} h, S/ {ws['J']:,.0f}", (ws["shift"], ws["J"]), xytext=(10, -1),
-                 textcoords="offset points", fontsize=7, color=P.INK, va="center")
+    ax2.annotate(f"mínimo: τ = {bs['shift']:+.2f} h, S/ {bs['J']:,.0f}", (bs["shift"], bs["J"]), xytext=(0, -9),
+                 textcoords="offset points", fontsize=7, color=P.INK, ha="center", va="top")
+    ax2.annotate(f"máximo: τ = {ws['shift']:+.2f} h, S/ {ws['J']:,.0f}", (ws["shift"], ws["J"]), xytext=(0, 8),
+                 textcoords="offset points", fontsize=7, color=P.INK, ha="left", va="bottom")
+    lo = min(r["J"] for r in shift)
+    hi = max(r["J"] for r in shift)
+    ax2.set_ylim(lo - 0.22 * (hi - lo), hi + 0.2 * (hi - lo))
     ax2.set_xlabel("Desplazamiento del turno τ [h]")
     ax2.set_ylabel("Costo diario J [S/]")
     ax2.set_title("Sensibilidad al horario de despacho", loc="left")
