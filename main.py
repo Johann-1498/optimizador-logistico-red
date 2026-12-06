@@ -43,12 +43,12 @@ def main(argv=None) -> int:
     p.add_argument("--generar-datos", metavar="CARPETA", help="genera el caso sintético de Arequipa")
     p.add_argument("--semilla", type=int, default=2026)
     p.add_argument("--grado", type=int, default=8)
-    p.add_argument("--armonicos", type=int, default=8)
+    p.add_argument("--armonicos", type=int, default=9)
     p.add_argument("--mc", default="qr", choices=["qr", "normal"])
     p.add_argument("--solver", default="sor", choices=["jacobi", "gauss-seidel", "sor", "cg"])
     p.add_argument("--cuadratura", default="gauss-legendre",
                    choices=["trapecio", "simpson", "simpson38", "romberg", "gauss-legendre"])
-    p.add_argument("--n", type=int, default=4)
+    p.add_argument("--n", type=int, default=8)
     p.add_argument("--puntos", type=int, default=4)
     args = p.parse_args(argv)
     if args.generar_datos:

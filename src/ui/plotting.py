@@ -23,7 +23,7 @@ ROAD_LABELS = {"urbana": "Urbana", "periferica": "Periférica"}
 METHOD_COLORS = {"Jacobi": SERIES[0], "Gauss-Seidel": SERIES[1], "SOR": SERIES[2], "Gradiente conjugado": SERIES[3]}
 METHOD_STYLES = {"Jacobi": "-", "Gauss-Seidel": "--", "SOR": "-.", "Gradiente conjugado": ":"}
 LABEL_OFFSETS = {"YAN": (-25, 3), "CER": (-4, -14), "MIR": (6, 3), "ASA": (4, 6), "CAY": (2, 7), "HUN": (-27, -3),
-                 "JLB": (6, 4), "CCO": (8, 5), "SAC": (6, 2), "TIA": (-4, -13), "SOC": (6, -4), "CHA": (-6, -13)}
+                 "JLB": (6, 4), "CCO": (8, 5), "SAC": (6, 2), "TIA": (7, -10), "SOC": (6, -4), "CHA": (-6, -13)}
 
 RC = {
     "font.family": "DejaVu Sans",
@@ -45,6 +45,8 @@ RC = {
     "figure.facecolor": "white",
     "axes.facecolor": "white",
     "savefig.dpi": 200,
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
 }
 
 
